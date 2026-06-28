@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apology Phrase Quiz</title>
+
+  <style>
+    :root {
+      --navy: #06214a;
+      --teal: #3fa7a9;
+      --light-teal: #e8f6f6;
+      --border: #d9e2ec;
+      --yellow: #ffd400;
+      --white: #ffffff;
+      --gray: #f6f8fb;
+      --success: #16803c;
+      --error: #c0392b;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--gray);
+      color: var(--navy);
+      margin: 0;
+      padding: 30px;
+    }
+
+    .quiz-container {
+      max-width: 950px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      padding: 28px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+      color: var(--navy);
+      letter-spacing: 1px;
+    }
+
+    .instructions {
+      font-style: italic;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .japanese {
+      font-size: 16px;
+      margin-bottom: 28px;
+    }
+
+    .progress {
+      margin-bottom: 16px;
+      font-weight: bold;
+      color: var(--teal);
+    }
+
+    .question-card {
+      border: 1.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 24px;
+      background: #ffffff;
+    }
+
+    .question-title {
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 14px;
+      color: var(--navy);
+    }
+
+    .task-text {
+      font-size: 17px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .translation {
+      font-size: 16px;
+      margin-bottom: 22px;
+    }
+
+    .answer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .option {
+      border: 1.5px solid var(--navy);
+      border-radius: 6px;
+      padding: 14px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 17px;
+      transition: 0.2s;
+    }
+
+    .option:hover {
+      background: var(--light-teal);
+      border-color: var(--teal);
+    }
+
+    .option.selected {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 5px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .check-btn {
+      background: var(--yellow);
+      color: var(--navy);
+    }
+
+    .reset-btn {
+      background: var(--navy);
+      color: white;
+    }
+
+    .next-btn {
+      background: var(--teal);
+      color: white;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.6;
+    }
+
+    .correct {
+      color: var(--success);
+    }
+
+    .incorrect {
+      color: var(--error);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .final-card {
+      border: 2px solid var(--teal);
+      border-radius: 8px;
+      padding: 22px;
+      background: var(--light-teal);
+      line-height: 1.7;
+      font-size: 17px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="quiz-container">
+    <h1>Apology Phrase Quiz</h1>
+
+    <p class="instructions">
+      Read the Japanese situation and choose the best English sentence.
+    </p>
+    <p class="japanese">
+      日本語の状況を読んで、一番よい英語の文を選びましょう。
+    </p>
+
+    <div id="quizSection">
+      <div class="progress" id="progress"></div>
+
+      <div class="question-card">
+        <div class="question-title" id="questionTitle"></div>
+        <div class="task-text" id="taskText"></div>
+        <div class="translation" id="translation"></div>
+
+        <div class="answer-options" id="answerOptions"></div>
+
+        <div class="button-row">
+          <button class="check-btn" onclick="checkAnswer()">Check Answer / 答え合わせ</button>
+          <button class="reset-btn" onclick="resetAnswer()">Reset / やり直す</button>
+          <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next / 次へ</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+
+    <div id="finalSection" class="hidden">
+      <div class="final-card">
+        <h2>Quiz Complete!</h2>
+        <p>よくできました！</p>
+        <p>
+          You have practiced useful apology phrases for business emails.
+        </p>
+        <p>
+          ビジネスメールでお詫びするときに使う英語表現を練習しました。
+        </p>
+        <p id="scoreText"></p>
+        <button class="next-btn" onclick="restartQuiz()">Try Again / もう一度</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "1. 資料の送付の遅れ",
+        task: "状況：資料の送付が遅れたことをお詫びしたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I apologize for checking the document.",
+          "I apologize for preparing the document.",
+          "I apologize for the delay in sending the document."
+        ],
+        answer: 2,
+        explanation: "“I apologize for the delay in sending the document.” means 資料の送付が遅れて申し訳ありません。"
+      },
+      {
+        title: "2. ミスについて",
+        task: "状況：ミスについてお詫びしたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I apologize for the mistake.",
+          "I apologize for the schedule.",
+          "I apologize for the meeting."
+        ],
+        answer: 0,
+        explanation: "“I apologize for the mistake.” means ミスについてお詫び申し上げます。"
+      },
+      {
+        title: "3. 間違ったファイル",
+        task: "状況：間違ったファイルを送ってしまったことをお詫びしたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I apologize for sending the correct file.",
+          "I apologize for sending the wrong file.",
+          "I apologize for missing your email."
+        ],
+        answer: 1,
+        explanation: "“I apologize for sending the wrong file.” means 間違ったファイルを送ってしまい申し訳ありません。"
+      },
+      {
+        title: "4. 返信の遅れ",
+        task: "状況：返信が遅れたことをお詫びしたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I apologize for the early reply.",
+          "I apologize for the correct reply.",
+          "I apologize for the late reply."
+        ],
+        answer: 2,
+        explanation: "“I apologize for the late reply.” means 返信が遅れて申し訳ありません。"
+      },
+      {
+        title: "5. 添付ファイルについて",
+        task: "状況：添付ファイルがなかったことを説明したいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "The attachment was missing.",
+          "The attachment was correct.",
+          "The attachment was early."
+        ],
+        answer: 0,
+        explanation: "“The attachment was missing.” means 添付ファイルがありませんでした。"
+      },
+      {
+        title: "6. 正しいファイル",
+        task: "状況：正しいファイルを今日送ると伝えたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I will check the correct file today.",
+          "I will prepare the correct file today.",
+          "I will send the correct file today."
+        ],
+        answer: 2,
+        explanation: "“I will send the correct file today.” means 正しいファイルを今日送ります。"
+      },
+      {
+        title: "7. 本日中に再送",
+        task: "状況：本日中にもう一度送ると伝えたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I will update it again by Friday.",
+          "I will send it again by the end of the day.",
+          "I will check it again next week."
+        ],
+        answer: 1,
+        explanation: "“I will send it again by the end of the day.” means 本日中にもう一度送ります。"
+      },
+      {
+        title: "8. 詳細の再確認",
+        task: "状況：詳細をもう一度確認すると伝えたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I will check the details again.",
+          "I will send the details again.",
+          "I will cancel the details again."
+        ],
+        answer: 0,
+        explanation: "“I will check the details again.” means 詳細をもう一度確認します。"
+      },
+      {
+        title: "9. 再発防止",
+        task: "状況：今後このようなことが再発しないようにすると伝えたいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "I will make sure this happens again.",
+          "I will make sure this is correct.",
+          "I will make sure this does not happen again."
+        ],
+        answer: 2,
+        explanation: "“I will make sure this does not happen again.” means このようなことが再発しないようにします。"
+      },
+      {
+        title: "10. 理解への感謝",
+        task: "状況：相手の理解に感謝したいです。",
+        japanese: "一番よい英語の文を選びましょう。",
+        options: [
+          "Thank you for your mistake.",
+          "Thank you for your understanding.",
+          "Thank you for your delay."
+        ],
+        answer: 1,
+        explanation: "“Thank you for your understanding.” means ご理解いただきありがとうございます。"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let selectedAnswer = null;
+    let score = 0;
+    let answeredCorrectly = false;
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+
+      document.getElementById("progress").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      document.getElementById("questionTitle").textContent = q.title;
+      document.getElementById("taskText").textContent = q.task;
+      document.getElementById("translation").textContent = q.japanese;
+
+      selectedAnswer = null;
+      answeredCorrectly = false;
+
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      const answerOptions = document.getElementById("answerOptions");
+      answerOptions.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        div.onclick = () => selectAnswer(index, div);
+        answerOptions.appendChild(div);
+      });
+    }
+
+    function selectAnswer(index, element) {
+      selectedAnswer = index;
+
+      document.querySelectorAll(".option").forEach(option => {
+        option.classList.remove("selected");
+      });
+
+      element.classList.add("selected");
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function checkAnswer() {
+      const q = questions[currentQuestion];
+      const feedback = document.getElementById("feedback");
+
+      if (selectedAnswer === null) {
+        feedback.textContent = "Please choose an answer. 答えを選んでください。";
+        feedback.className = "feedback incorrect";
+        return;
+      }
+
+      if (selectedAnswer === q.answer) {
+        feedback.innerHTML = `Correct! よくできました！<br>${q.explanation}`;
+        feedback.className = "feedback correct";
+
+        if (!answeredCorrectly) {
+          score++;
+          answeredCorrectly = true;
+        }
+
+        document.getElementById("nextBtn").classList.remove("hidden");
+      } else {
+        feedback.innerHTML = `Try again. もう一度やってみましょう。<br>Hint: Read the Japanese situation carefully and choose the best apology phrase.`;
+        feedback.className = "feedback incorrect";
+      }
+    }
+
+    function resetAnswer() {
+      selectedAnswer = null;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      document.querySelectorAll(".option").forEach(option => {
+        option.classList.remove("selected");
+      });
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion >= questions.length) {
+        showFinalSection();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function showFinalSection() {
+      document.getElementById("quizSection").classList.add("hidden");
+      document.getElementById("finalSection").classList.remove("hidden");
+
+      document.getElementById("scoreText").textContent =
+        `Your score: ${score} / ${questions.length}`;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      selectedAnswer = null;
+      score = 0;
+      answeredCorrectly = false;
+
+      document.getElementById("finalSection").classList.add("hidden");
+      document.getElementById("quizSection").classList.remove("hidden");
+
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
